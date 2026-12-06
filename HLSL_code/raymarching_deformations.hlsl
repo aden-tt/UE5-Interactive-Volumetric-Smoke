@@ -1,4 +1,4 @@
-//===============  ===========================
+//==========================================
 
 // 2DCircle = length(pos - uv);
 // 3DSphere = length(rayOrigin - sphereCenter) - sphereRadius;
@@ -25,14 +25,12 @@ for(int i = 0; i < 256; i++)
 	{
 		float epsilon = 0.001;
 		
-		float3 normal = normalize(float3(
-				sdf.donut(float3(rayOrigin.x + epsilon, rayOrigin.y, rayOrigin.z), 50, 25)
-						- sdf.donut(float3(rayOrigin.x - epsilon, rayOrigin.y, rayOrigin.z), 50, 25),
-				sdf.donut(float3(rayOrigin.x + epsilon, rayOrigin.y + epsilon, rayOrigin.z), 50, 25)
-						- sdf.donut(float3(rayOrigin.x - epsilon, rayOrigin.y - epsilon, rayOrigin.z), 50, 25),
-				sdf.donut(float3(rayOrigin.x + epsilon, rayOrigin.y, rayOrigin.z + epsilon), 50, 25)
-						- sdf.donut(float3(rayOrigin.x - epsilon, rayOrigin.y, rayOrigin.z), 50, 25)
-		));
+		// calculate how distance changes along each axis (i.e., gradient)
+		float x = sdf.donut(rayOrigin + float3(epsilon, 0, 0), 50, 25) - sdf.donut(rayOrigin - float3(epsilon, 0, 0), 50, 25);
+		float y = sdf.donut(rayOrigin + float3(0, epsilon, 0), 50, 25) - sdf.donut(rayOrigin - float3(0, epsilon, 0), 50, 25);
+		float z = sdf.donut(rayOrigin + float3(0, 0, epsilon), 50, 25) - sdf.donut(rayOrigin - float3(0, 0, epsilon), 50, 25);
+		
+		float3 normal = normalize(float3(x, y, z)); 
 		
 		float3 reflection = reflect(lightDirection, normal);
 		float3 viewDirection = normalize(-worldPos - rayOrigin);
